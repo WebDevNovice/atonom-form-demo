@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Atonom Concept Demo: Form to Meeting</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Geist,system-ui,sans-serif;color:#181a1d;background:#fff;line-height:1.45}
+.flag{background:#181a1d;color:#fff;font-size:13px;text-align:center;padding:8px 16px}
+header{background:#7ec3fa;text-align:center;padding:48px 16px}
+h1{font-size:clamp(34px,7vw,56px);margin:0 0 12px;font-weight:600}
+header p{font-size:19px;margin:0 auto;max-width:440px}
+main{background:#eff6fd;padding:40px 16px 56px}
+.wrap{max-width:600px;margin:0 auto}
+h2{font-size:30px;margin:0 0 8px;font-weight:600}
+h3{font-size:18px;margin:24px 0 6px}
+label{display:block;margin:18px 0 6px;font-size:14px;text-transform:uppercase}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:14px 16px;border:1px solid #cccccd;border-radius:4px;background:#fff;color:#181a1d}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #074a24}
+button{margin-top:22px;font:inherit;font-weight:700;text-transform:uppercase;background:#88e97e;border:1px solid #074a24;border-radius:4px;padding:14px 24px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#status{margin-top:16px;font-weight:600}
+.about{margin-top:36px;background:#fff;border:1px solid #cccccd;border-radius:8px;padding:8px 24px 16px;font-size:15px}
+.about li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="flag">Concept demo built by Atonom. This is not a Henry Schein One website.</div>
+<header>
+<h1>Contact Ascend</h1>
+<p>Request information and book a meeting in one step.</p>
+</header>
+<main>
+<div class="wrap">
+<form id="demo-form">
+<h2>Contact Sales</h2>
+<p>Complete the form below, then pick a time to meet.</p>
+<label for="first_name">First name *</label>
+<input id="first_name" name="first_name" autocomplete="given-name" required>
+<label for="last_name">Last name *</label>
+<input id="last_name" name="last_name" autocomplete="family-name" required>
+<label for="email">Email address *</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+<label for="phone">Practice phone *</label>
+<input id="phone" name="phone" type="tel" autocomplete="tel" required>
+<label for="company_name">Practice name *</label>
+<input id="company_name" name="company_name" autocomplete="organization" required>
+<label for="zip">Practice ZIP *</label>
+<input id="zip" name="zip" inputmode="numeric" pattern="\d{5}" title="5-digit ZIP" maxlength="5" autocomplete="postal-code" required>
+<label for="locations">Number of locations</label>
+<select id="locations">
+<option value="">Select...</option>
+<option>1-7 (Solo/Small Group)</option>
+<option>8-20 (Emerging Group)</option>
+<option>21+ (Large Group/DSO)</option>
+</select>
+<label for="reason">How can we help you?</label>
+<textarea id="reason" maxlength="255"></textarea>
+<button id="send" type="submit">Submit</button>
+<div id="status" role="status"></div>
+</form>
+<section class="about">
+<h3>What you can try</h3>
+<ul>
+<li>Fill in the form and submit it.</li>
+<li>A meeting calendar should open. Pick a time.</li>
+<li>You should receive a meeting invitation by email.</li>
+</ul>
+<h3>Not part of this demo yet</h3>
+<ul>
+<li>Routing to a rep by account owner or ZIP code. Meetings go to an Atonom team member.</li>
+<li>Salesforce updates and follow-up outreach.</li>
+<li>"Number of locations" and "How can we help you?" are shown but not sent.</li>
+</ul>
+<p>Your name, email, phone, practice name and ZIP are sent to Atonom when you submit.</p>
+</section>
+</div>
+</main>
+<script src="https://app.getsignals.ai/chat-client/chat-loader.js?p=f9a4eb654bfc742168966575b86b922f2cf870bc"></script>
+<script>
+(() => {
+const FOLLOWUP_FORM = 101;
+const KEYS = ["first_name", "last_name", "email", "phone", "company_name", "zip"];
+const form = document.getElementById("demo-form");
+const button = document.getElementById("send");
+const status = document.getElementById("status");
+form.addEventListener("submit", ev => {
+ev.preventDefault();
+if (!window.SignalsSDK) {
+status.textContent = "The scheduling tool did not load. Reload the page and try again.";
+return;
+}
+// The follow-up call sends every field of a form, so build one with only these six
+document.getElementById("followup-data")?.remove();
+const data = document.createElement("form");
+data.id = "followup-data";
+data.hidden = true;
+for (const key of KEYS) {
+const input = document.createElement("input");
+input.type = "hidden";
+input.name = key;
+input.value = form.elements[key].value.trim();
+data.appendChild(input);
+}
+document.body.appendChild(data);
+window.SignalsSDK.initFormFollowup(FOLLOWUP_FORM, data.id);
+// The call returns nothing, so success cannot be confirmed here
+status.textContent = "Request sent. The meeting calendar should open in a few seconds.";
+button.disabled = true;
+setTimeout(() => { button.disabled = false; }, 8000);
+});
+})();
+</script>
+</body>
+</html>
